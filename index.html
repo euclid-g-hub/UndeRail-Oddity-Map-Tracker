@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0e0f">
+  <meta name="description" content="An interactive UnderRail oddity tracker. Mark collected oddities directly on your maps.">
+  <title>UnderRail // Oddity Field Log</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230b0e0f'/%3E%3Cpath d='M14 14h36v36H14z' fill='none' stroke='%23d78a40' stroke-width='3'/%3E%3Cpath d='m23 23 18 18m0-18L23 41' stroke='%23e75a52' stroke-width='5' stroke-linecap='square'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand-lockup">
+        <div class="brand-mark"><span></span><span></span><span></span><span></span></div>
+        <div>
+          <div class="brand-kicker">FIELD OPERATIONS</div>
+          <div class="brand-name">UNDER<span>RAIL</span></div>
+        </div>
+      </div>
+
+      <div class="sidebar-section-heading">
+        <span>MAP ARCHIVE</span>
+        <span class="section-count" id="map-count">06</span>
+      </div>
+      <nav class="map-nav" id="map-nav" aria-label="Maps">
+        <button class="map-nav-item active" data-map="upper-caves">
+          <span class="map-nav-icon">UC</span><span class="map-nav-copy"><strong>Upper Caves</strong><small>Upper region</small></span><span class="map-nav-progress">0/0</span>
+        </button>
+        <button class="map-nav-item" data-map="upper-underrail">
+          <span class="map-nav-icon">UU</span><span class="map-nav-copy"><strong>Upper Underrail</strong><small>Transit network</small></span><span class="map-nav-progress">0/0</span>
+        </button>
+        <button class="map-nav-item" data-map="foundry">
+          <span class="map-nav-icon">FD</span><span class="map-nav-copy"><strong>Foundry</strong><small>Industrial sector</small></span><span class="map-nav-progress">0/0</span>
+        </button>
+        <button class="map-nav-item" data-map="lower-caves">
+          <span class="map-nav-icon">LC</span><span class="map-nav-copy"><strong>Lower Caves</strong><small>Lower region</small></span><span class="map-nav-progress">52/52</span>
+        </button>
+        <button class="map-nav-item" data-map="lower-passages">
+          <span class="map-nav-icon">LP</span><span class="map-nav-copy"><strong>Lower Passages</strong><small>Passage network</small></span><span class="map-nav-progress">0/0</span>
+        </button>
+        <button class="map-nav-item" data-map="lower-underrail">
+          <span class="map-nav-icon">LU</span><span class="map-nav-copy"><strong>Lower Underrail</strong><small>Transit network</small></span><span class="map-nav-progress">0/0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-divider"></div>
+      <div class="sidebar-section-heading"><span>FIELD SUMMARY</span><span class="live-dot"></span></div>
+      <div class="sidebar-stats">
+        <div class="sidebar-stat"><span class="stat-label">Tracked oddities</span><strong id="total-tracked">52</strong></div>
+        <div class="sidebar-stat"><span class="stat-label">Collected</span><strong class="collected-value" id="total-collected">52</strong></div>
+        <div class="sidebar-progress-track"><span id="overall-progress-bar" style="width:100%"></span></div>
+        <div class="sidebar-progress-caption"><span id="overall-progress-label">100% recovered</span><span id="overall-count">52 / 52</span></div>
+      </div>
+
+      <div class="sidebar-spacer"></div>
+      <div class="sidebar-footer">
+        <div class="save-indicator"><span class="save-dot"></span><span id="save-status">LOCAL SAVE ACTIVE</span></div>
+        <div class="sidebar-footer-note">Progress stored in this browser</div>
+        <div class="version-line">FIELD LOG <span>V0.1.0</span></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-button mobile-menu-button" id="mobile-menu" aria-label="Open map menu" title="Maps"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+          <div class="breadcrumb"><span>MAP ARCHIVE</span><i>/</i><strong id="breadcrumb-map">UPPER CAVES</strong></div>
+        </div>
+        <div class="topbar-actions">
+          <button class="quiet-button" id="export-button" title="Download a backup of your markers"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v3h16v-3"/></svg><span>Export</span></button>
+          <button class="quiet-button" id="import-button" title="Restore markers from a backup"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L8 8m4-4 4 4M4 17v3h16v-3"/></svg><span>Import</span></button>
+          <input type="file" id="import-file" accept="application/json,.json" hidden>
+        </div>
+      </header>
+
+      <section class="workspace-header">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-line"></span> EXPLORATION RECORD / <span id="map-index">01</span></div>
+          <h1 id="map-title">Upper Caves</h1>
+          <p class="workspace-subtitle" id="map-description">Survey the upper cave network and log each discovered oddity.</p>
+        </div>
+        <div class="map-metrics">
+          <div class="metric"><span>COLLECTED</span><strong id="map-collected">0 <small>/ 0</small></strong></div>
+          <div class="metric-divider"></div>
+          <div class="metric"><span>REMAINING</span><strong id="map-remaining">0</strong></div>
+          <div class="metric-divider"></div>
+          <div class="metric"><span>COMPLETION</span><strong id="map-percent">—</strong></div>
+        </div>
+      </section>
+
+      <section class="map-toolbar" aria-label="Map tools">
+        <div class="toolbar-left">
+          <div class="filter-group" role="group" aria-label="Filter oddity markers">
+            <button class="filter-button active" data-filter="all">All <span id="filter-all-count">52</span></button>
+            <button class="filter-button" data-filter="remaining">Remaining <span id="filter-remaining-count">0</span></button>
+            <button class="filter-button" data-filter="collected">Collected <span id="filter-collected-count">52</span></button>
+          </div>
+        </div>
+        <div class="toolbar-right">
+          <label class="map-search"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/></svg><input id="marker-search" type="search" placeholder="Find oddity" autocomplete="off"><kbd>/</kbd></label>
+          <span class="toolbar-separator"></span>
+          <button class="tool-button add-button" id="add-marker-button"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Add oddity</span></button>
+          <button class="tool-button" id="edit-mode-button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l4.2-.9L19 8.3a2.1 2.1 0 0 0-3-3L5.2 16.1 4 20Z"/></svg><span>Edit mode</span></button>
+        </div>
+      </section>
+
+      <section class="map-panel">
+        <div class="map-panel-topline">
+          <div class="map-panel-label"><span class="map-live-dot"></span><span>TACTICAL MAP VIEW</span><span class="map-panel-muted" id="map-dimensions">2048 × 1024</span></div>
+          <div class="map-panel-hint" id="map-hint">Scroll to zoom · Drag to pan · Select a marker to update it</div>
+        </div>
+        <div class="map-viewport" id="map-viewport" tabindex="0" aria-label="Interactive map. Use mouse wheel to zoom and drag to pan.">
+          <div class="map-grid-overlay"></div>
+          <div class="map-stage" id="map-stage">
+            <img id="map-image" src="assets/maps/upper-caves.webp" alt="Upper Caves map" draggable="false">
+            <div class="marker-layer" id="marker-layer"></div>
+          </div>
+          <div class="empty-map-state" id="empty-map-state" hidden><span class="empty-map-cross">＋</span><strong>No oddities logged here yet</strong><span>Choose “Add oddity” and click a location on the map.</span></div>
+          <div class="placement-instructions" id="placement-instructions" hidden><span class="placement-cross">＋</span> CLICK THE MAP TO PLACE AN ODDITY <button id="cancel-placement">CANCEL</button></div>
+          <div class="zoom-controls">
+            <button class="zoom-button" id="zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
+            <button class="zoom-button" id="zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
+            <span class="zoom-divider"></span>
+            <button class="fit-button" id="fit-map" title="Fit map to view">FIT</button>
+          </div>
+          <div class="map-scale" id="zoom-level">100%</div>
+        </div>
+        <div class="map-panel-footer">
+          <div class="legend">
+            <span class="legend-item"><i class="legend-dot remaining-legend"></i>Remaining</span>
+            <span class="legend-item"><i class="legend-x">×</i>Collected</span>
+          </div>
+          <div class="map-footer-right"><span id="visible-count">52 markers shown</span><span class="footer-divider"></span><span>MAP DATA / LOCAL</span></div>
+        </div>
+      </section>
+
+      <section class="bottom-strip">
+        <div class="bottom-note"><span class="note-icon">i</span><span><strong>Field note</strong> — Click any marker to mark it collected or update its details. Use <b>Add oddity</b> to place a new marker.</span></div>
+        <button class="text-button" id="reset-view">RESET VIEW <svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 6M4 4v6h6"/></svg></button>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <section class="marker-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-topline"><span id="modal-kicker">ODDITY RECORD</span><button class="modal-close" id="modal-close" aria-label="Close dialog">×</button></div>
+      <h2 id="modal-title">Oddity details</h2>
+      <p class="modal-subtitle" id="modal-subtitle">Update the details for this map marker.</p>
+      <form id="marker-form">
+        <label class="field-label" for="marker-name">ODDITY NAME</label>
+        <input class="text-field" id="marker-name" name="name" maxlength="80" placeholder="e.g. Ancient coin" required>
+        <label class="field-label" for="marker-note">NOTES <span>OPTIONAL</span></label>
+        <textarea class="text-field note-field" id="marker-note" name="note" rows="3" maxlength="500" placeholder="Location clues, requirements, or anything worth remembering…"></textarea>
+        <div class="marker-status-row"><div><span class="field-label">COLLECTION STATUS</span><small id="status-explainer">Mark this oddity when you collect it.</small></div><button type="button" class="status-toggle" id="status-toggle" aria-pressed="false"><span class="toggle-knob"></span><span id="status-toggle-label">NOT COLLECTED</span></button></div>
+        <div class="modal-actions"><button type="button" class="delete-button" id="delete-marker" hidden>Delete</button><span class="modal-action-spacer"></span><button type="button" class="cancel-button" id="cancel-modal">Cancel</button><button type="submit" class="save-button" id="save-marker">Save marker <span>↗</span></button></div>
+      </form>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js" defer></script>
+</body>
+</html>
